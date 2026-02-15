@@ -13,8 +13,8 @@
      keyboards/
        15key3knob/
          keyboard.ncl
-         default/
-           keymap.ncl
+         keymaps/
+           default.ncl
    ```
 
 3. In the fak-config repo (Codespaces or after `nix develop`):
