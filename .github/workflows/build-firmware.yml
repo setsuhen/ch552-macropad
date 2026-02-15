@@ -1,0 +1,39 @@
+# Builds the macropad firmware so you can download one .ihx file — no Codespaces or local tools.
+name: Build firmware
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone fak-config
+        run: git clone --depth 1 https://github.com/semickolon/fak-config.git fak-config
+
+      - name: Add our keyboard
+        run: cp -r fak-config-keyboard/keyboards/15key3knob fak-config/keyboards/
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Build firmware
+        run: |
+          cd fak-config
+          nix develop -c fak compile -kb 15key3knob -km default
+
+      - name: Find and upload firmware
+        run: |
+          IHX=$(find fak-config -name "*.ihx" -type f | head -1)
+          if [ -z "$IHX" ]; then echo "No .ihx found"; exit 1; fi
+          cp "$IHX" ./firmware.ihx
+          echo "Firmware ready: firmware.ihx"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: firmware.ihx
